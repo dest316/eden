@@ -22,7 +22,9 @@ class Message(Base):
     chat_id: Mapped[UUID] = mapped_column(ForeignKey("chat.id"), nullable=False)
     sender_id: Mapped[UUID | None] = mapped_column(ForeignKey("user.id"), nullable=True)
 
-    sender_type: Mapped[SenderType] = mapped_column(Text, nullable=False)
+    sender_type: Mapped[SenderType] = mapped_column(
+        Text, nullable=False, default="DEPRICATED"
+    )  # I seem this field is useless
     content: Mapped[str] = mapped_column(Text, nullable=False)
     reply_to_message_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("message.id"), nullable=True

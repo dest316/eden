@@ -1,9 +1,12 @@
+import asyncio
 from collections.abc import AsyncGenerator
 from datetime import timedelta
 
 from dishka import Provider, Scope, make_async_container, provide
 from dishka.integrations.fastapi import FastapiProvider
 from fastapi import Request
+from redis.asyncio import Redis
+from redis.asyncio.client import PubSub
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -20,6 +23,8 @@ from chat.repositories import (
 )
 from chat.services import AuthService, ChatService, InvitationLinkService
 from core.config import Config
+from core.events.queue.redis.publisher import RedisListener
+from core.events.queue.stream_manager import StreamManager
 from core.security.password_hasher import PasswordHasher
 from core.security.token_manager import (
     InvalidTokenError,
@@ -81,10 +86,7 @@ class CustomProvider(Provider):
         return RoleRepository(session)
 
     @provide(scope=Scope.REQUEST)
-    def get_uow(
-        self,
-        session: AsyncSession,
-    ) -> UnitOfWork:
+    def get_uow(self, session: AsyncSession) -> UnitOfWork:
         return UnitOfWork(session)
 
     @provide(scope=Scope.REQUEST)
@@ -138,6 +140,35 @@ class CustomProvider(Provider):
             raise UnauthorizedError from exc
 
         return CurrentUser(id=payload.sub)
+
+    @provide(scope=Scope.APP)
+    async def get_redis_client(self, config: Config) -> AsyncGenerator[Redis]:
+        password = config.core.redis.password or None
+        if password is not None:
+            password = password.get_secret_value()
+        client = Redis(**config.core.redis.model_dump(), password=password, decode_responses=True)
+        yield client
+        await client.close()
+
+    @provide(scope=Scope.APP)
+    async def get_redis_pubsub_manager(self, redis: Redis) -> AsyncGenerator[PubSub]:
+        pubsub = redis.pubsub()
+        await pubsub.psubscribe("chat:*:messages")
+        yield pubsub
+        await pubsub.aclose()
+
+    @provide(scope=Scope.APP)
+    async def get_stream_manager(self) -> StreamManager:
+        return StreamManager()
+
+    @provide(scope=Scope.APP)
+    async def get_redis_listener(
+        self, redis_consumer: PubSub, stream_manager: StreamManager
+    ) -> AsyncGenerator[RedisListener]:
+        listener = RedisListener(redis_consumer=redis_consumer, stream_manager=stream_manager)
+        task = asyncio.create_task(listener.listen())
+        yield listener
+        task.cancel()
 
 
 container = make_async_container(CustomProvider(), FastapiProvider())

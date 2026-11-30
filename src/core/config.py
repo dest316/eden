@@ -12,8 +12,16 @@ class ChatSettings(BaseModel):
     jwt_refresh_ttl: int
 
 
+class RedisSettings(BaseModel):
+    host: str = Field(default="localhost")
+    port: int = Field(default=6379)
+    username: str | None = Field(default=None)
+    password: SecretStr | None = Field(default=None)
+
+
 class CoreSettings(BaseModel):
     database_dsn: SecretStr
+    redis: RedisSettings
 
 
 class Config(BaseSettings):
