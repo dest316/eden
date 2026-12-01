@@ -10,8 +10,8 @@ class StreamManager:
     def connect(self, chat_id: UUID) -> tuple[UUID, Queue[str]]:
         connection_id = uuid4()
         queue = Queue[str](maxsize=100)
-        self._connections[chat_id] = {connection_id: queue}
-        return chat_id, queue
+        self._connections[chat_id][connection_id] = queue
+        return connection_id, queue
 
     def disconnect(self, chat_id: UUID, connection_id: UUID) -> None:
         connections = self._connections.get(chat_id)

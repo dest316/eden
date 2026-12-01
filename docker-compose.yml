@@ -10,6 +10,8 @@ services:
     depends_on:
       database:
         condition: service_healthy
+      broker:
+        condition: service_healthy
     restart: unless-stopped
     networks:
       - eden
@@ -34,9 +36,24 @@ services:
     networks:
       - eden
 
+  broker:
+    image: redis:8-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+    networks:
+      - eden
+
 networks:
   eden:
     driver: bridge
+    name: eden
 
 volumes:
   postgres_data:

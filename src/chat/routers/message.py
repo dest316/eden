@@ -12,13 +12,13 @@ from chat.services.message import MessageService
 router = APIRouter(prefix="/message", route_class=DishkaRoute)
 
 
-@router.post("/")
+@router.post("")
 async def new_message(message: UserMessageWrite, message_service: FromDishka[MessageService]):
     await message_service.send_message(**message.model_dump())
     return {"status": "ok"}  # Возвращать более информативное тело
 
 
-@router.get("/")
+@router.get("")
 async def get_n_last(
     chat_id: UUID, message_service: FromDishka[MessageService]
 ) -> GetLastMessagesResponse:

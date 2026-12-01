@@ -24,5 +24,5 @@ class RedisListener:
         async for message in self._redis_consumer.listen():
             if message["type"] != "pmessage":
                 continue
-            event = MessageSentEvent.model_validate_json(message)
-            self._stream_manager.publish(event.chat_id, message)
+            event = MessageSentEvent.model_validate_json(message["data"])
+            self._stream_manager.publish(event.chat_id, message["data"])

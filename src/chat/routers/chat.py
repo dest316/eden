@@ -7,16 +7,18 @@ from ..services import ChatService, InvitationLinkService
 router = APIRouter(prefix="/chat", route_class=DishkaRoute)
 
 
-@router.post("/")
+@router.post("")
 async def create_chat(
     body: chat_schemas.CreateRequestBody, chat_service: FromDishka[ChatService]
 ) -> chat_schemas.CreateResponse:
     chat = await chat_service.create_chat(body.name)
-    response = chat_schemas.CreateResponse.model_validate(chat, from_attributes=True)
+    response = chat_schemas.CreateResponse(
+        chat=chat_schemas.Chat.model_validate(chat, from_attributes=True)
+    )
     return response
 
 
-@router.get("/")
+@router.get("")
 async def get_user_chats(
     chat_service: FromDishka[ChatService],
 ) -> chat_schemas.GetUserChatsResponse:
