@@ -1,5 +1,5 @@
-import asyncio
-from contextlib import asynccontextmanager, suppress
+import logging
+from contextlib import asynccontextmanager
 
 from dishka.integrations.fastapi import setup_dishka
 from fastapi import FastAPI
@@ -7,7 +7,13 @@ from fastapi import FastAPI
 from chat.exception_handlers import register_exception_handlers
 from chat.routers import auth_router, chat_router, message_router
 from core.bootstrap.provider import container
+from core.config import Config
 from core.events.queue.redis.publisher import RedisListener
+
+logging.basicConfig(
+    level=container.get_sync(Config).chat.log_level,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+)
 
 
 @asynccontextmanager
@@ -16,19 +22,12 @@ async def lifespan(app: FastAPI):
 
     try:
         listener: RedisListener = await container.get(RedisListener)
-
-        task = asyncio.create_task(
-            listener.listen(),
-            name="redis-listener",
-        )
+        await listener.start()
 
         try:
             yield
         finally:
-            task.cancel()
-
-            with suppress(asyncio.CancelledError):
-                await task
+            await listener.stop()
     finally:
         await container.close()
 

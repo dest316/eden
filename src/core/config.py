@@ -10,6 +10,7 @@ class ChatSettings(BaseModel):
     secret_key: SecretStr
     jwt_access_ttl: int
     jwt_refresh_ttl: int
+    log_level: str = Field(default="INFO")
 
 
 class RedisSettings(BaseModel):
