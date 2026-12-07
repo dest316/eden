@@ -23,7 +23,7 @@ async def get_n_last(
     chat_id: UUID, message_service: FromDishka[MessageService]
 ) -> GetLastMessagesResponse:
     messages = await message_service.get_last_messages(chat_id)
-    cursor = Cursor(id=messages[-1].id, created_at=messages[-1].created_at)
+    cursor = Cursor(id=messages[-1].id, created_at=messages[-1].created_at) if messages else None
     return GetLastMessagesResponse(
         cursor=cursor,
         messages=[UserMessageRead.model_validate(m, from_attributes=True) for m in messages],
@@ -45,8 +45,10 @@ async def get_n_last(
     },
 )
 async def stream(chat_id: UUID, message_service: FromDishka[MessageService]) -> EventSourceResponse:
+    events = await message_service.listen(chat_id)
+
     async def event_generator():
-        async with aclosing(message_service.listen(chat_id)) as events:
+        async with aclosing(events):
             async for event in events:
                 yield ServerSentEvent(event="message.created", data=event)
 

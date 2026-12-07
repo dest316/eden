@@ -1,8 +1,7 @@
 from collections.abc import AsyncGenerator
 from datetime import timedelta
 
-from dishka import Provider, Scope, make_async_container, provide
-from dishka.integrations.fastapi import FastapiProvider
+from dishka import Provider, Scope, from_context, provide
 from fastapi import Request
 from redis.asyncio import Redis
 from redis.asyncio.client import PubSub
@@ -36,9 +35,7 @@ from core.unit_of_work import UnitOfWork
 
 
 class CustomProvider(Provider):
-    @provide(scope=Scope.APP)
-    def get_config(self) -> Config:
-        return Config()  # type: ignore
+    config = from_context(Config, scope=Scope.APP)
 
     @provide(scope=Scope.APP)
     async def get_db_engine(self, config: Config) -> AsyncGenerator[AsyncEngine]:
@@ -199,6 +196,3 @@ class CustomProvider(Provider):
             stream_manager=stream_manager,
             uow=uow,
         )
-
-
-container = make_async_container(CustomProvider(), FastapiProvider())

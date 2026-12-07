@@ -23,5 +23,5 @@ class UserMessageRead(UserMessageWrite):
 
 
 class GetLastMessagesResponse(BaseModel):
-    cursor: Cursor
+    cursor: Cursor | None
     messages: list[UserMessageRead]

@@ -13,6 +13,7 @@ from chat.exceptions.common import (
     WrongCredentialsError,
 )
 from core.security.token_manager import InvalidTokenError, TokenExpiredError, UnauthorizedError
+from main import create_app
 
 
 async def request(app: FastAPI, path: str = "/") -> tuple[int, dict, dict]:
@@ -71,10 +72,8 @@ def app_raising(exc: Exception) -> FastAPI:
         TokenExpiredError,
     ],
 )
-def test_application_starts_and_registers_handlers(exception_type):
-    from main import app
-
-    assert exception_type in app.exception_handlers
+def test_application_registers_handlers(exception_type, test_config):
+    assert exception_type in create_app(test_config).exception_handlers
 
 
 @pytest.mark.asyncio

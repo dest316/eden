@@ -51,13 +51,24 @@ class MessageService:
         event = MessageSentEvent.model_validate(message, from_attributes=True)
         await self._event_publisher.publish(event, f"chat:{str(event.chat_id)}:messages")
 
+    @transactional
     async def get_last_messages(self, chat_id: UUID) -> list[MessageDTO]:
+        if not (await self._role_repo.is_member(self._current_user_id, chat_id)):
+            raise ForbiddenError
+
         last_messages = await self._message_repo.get(
             chat_id=chat_id, page_size=20
         )  # Вынести page_size в env vars
         return last_messages
 
     async def listen(self, chat_id: UUID) -> AsyncGenerator[str, None]:
+        async with self._uow.transaction():
+            if not (await self._role_repo.is_member(self._current_user_id, chat_id)):
+                raise ForbiddenError
+
+        return self._listen(chat_id)
+
+    async def _listen(self, chat_id: UUID) -> AsyncGenerator[str, None]:
         connection_id, queue = self._stream_manager.connect(chat_id)
         try:
             while True:

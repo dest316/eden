@@ -9,8 +9,8 @@ uv sync --locked
 uv run pre-commit install
 ```
 
-The hook runs Ruff lint fixes, formatting, and the full pytest suite using the
-versions in `uv.lock`.
+The hook runs Ruff lint fixes, formatting, and the tests that don't need services,
+using the versions in `uv.lock`.
 If a hook changes files, review and stage the changes before retrying the commit.
 Run checks manually with:
 
@@ -20,6 +20,40 @@ uv run ruff format --check .
 uv run pre-commit run --all-files
 uv run pytest
 ```
+
+### Endpoint integration tests
+
+The integration suite starts its own app server on a loopback port. It needs
+disposable PostgreSQL 17 and Redis 8 instances; it does not use the development
+app or its `.env`. Let Docker assign available loopback ports:
+
+```sh
+docker run --rm -d --name eden-test-postgres -p 127.0.0.1::5432 \
+  -e POSTGRES_PASSWORD=eden_test_only postgres:17
+docker run --rm -d --name eden-test-redis -p 127.0.0.1::6379 redis:8-alpine
+```
+
+Check that PostgreSQL reports `accepting connections` before running the tests:
+
+```sh
+docker exec eden-test-postgres pg_isready -h 127.0.0.1 -U postgres
+```
+
+In the same shell, read the assigned ports and run the suite:
+
+```sh
+postgres_address=$(docker port eden-test-postgres 5432/tcp)
+redis_address=$(docker port eden-test-redis 6379/tcp)
+export EDEN_TEST_POSTGRES_DSN="postgresql://postgres:eden_test_only@${postgres_address}/postgres"
+export EDEN_TEST_REDIS_PORT="${redis_address##*:}"
+uv run pytest -m integration
+# Or run both the fast tests and integration tests:
+uv run pytest -m ""
+docker stop eden-test-postgres eden-test-redis
+```
+
+The PostgreSQL role needs permission to create a database. The suite creates a
+uniquely named database, applies `alembic upgrade head`, and drops it on teardown.
 
 ## API errors
 
