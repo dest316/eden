@@ -7,7 +7,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from chat.repositories import UserRepository
-from core.events.queue.stream_manager import StreamManager
+from core.events.stream_manager import StreamManager
 from core.unit_of_work import UnitOfWork
 
 pytestmark = [pytest.mark.integration, pytest.mark.asyncio]

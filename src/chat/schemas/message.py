@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class Cursor(BaseModel):
@@ -12,7 +12,7 @@ class Cursor(BaseModel):
 class UserMessageWrite(BaseModel):
     chat_id: UUID
     content: str
-    reply_to_message_id: UUID | None
+    reply_to_message_id: UUID | None = Field(default=None)
 
 
 class UserMessageRead(UserMessageWrite):

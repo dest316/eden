@@ -8,7 +8,7 @@ from chat.exception_handlers import register_exception_handlers
 from chat.routers import auth_router, chat_router, message_router
 from core.bootstrap.container import create_container
 from core.config import Config
-from core.events.queue.redis.publisher import RedisListener
+from core.events.redis import RedisListener
 
 
 @asynccontextmanager

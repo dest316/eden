@@ -5,12 +5,9 @@ from redis.asyncio import Redis
 from redis.asyncio.client import PubSub
 
 from core.config import Config
-from core.events.queue.protocol import EventPublisher
-from core.events.queue.redis.publisher import (
-    RedisListener,
-    RedisPublisher,
-)
-from core.events.queue.stream_manager import StreamManager
+from core.events.publisher import EventPublisher
+from core.events.redis import RedisListener, RedisPublisher
+from core.events.stream_manager import StreamManager
 
 
 class EventProvider(Provider):

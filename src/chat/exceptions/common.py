@@ -20,3 +20,6 @@ class LinkExpiredError(Exception):
 
 class ForbiddenError(Exception):
     pass
+
+
+class EventPublicationError(Exception): ...

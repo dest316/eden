@@ -6,9 +6,9 @@ from uuid import uuid4
 import pytest
 from redis.asyncio.client import PubSub
 
-from core.events.queue.redis.publisher import RedisListener
-from core.events.queue.stream_manager import StreamManager
+from core.events.redis import RedisListener
 from core.events.schemas import MessageSentEvent
+from core.events.stream_manager import StreamManager
 
 
 def test_stream_manager_fans_out_to_active_connections_in_the_same_chat():

@@ -11,9 +11,9 @@ from chat.dto import CurrentUser, MessageDTO
 from chat.exceptions.common import ForbiddenError
 from chat.repositories import MessageRepository, RoleRepository
 from chat.services import MessageService
-from core.events.queue.protocol import EventPublisher
-from core.events.queue.stream_manager import StreamManager
+from core.events.publisher import EventPublisher
 from core.events.schemas import MessageSentEvent
+from core.events.stream_manager import StreamManager
 
 pytestmark = pytest.mark.asyncio
 
