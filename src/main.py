@@ -1,13 +1,12 @@
 import logging
 from contextlib import asynccontextmanager
 
-from dishka import make_async_container
-from dishka.integrations.fastapi import FastapiProvider, setup_dishka
+from dishka.integrations.fastapi import setup_dishka
 from fastapi import FastAPI
 
 from chat.exception_handlers import register_exception_handlers
 from chat.routers import auth_router, chat_router, message_router
-from core.bootstrap.provider import CustomProvider
+from core.bootstrap.container import create_container
 from core.config import Config
 from core.events.queue.redis.publisher import RedisListener
 
@@ -36,7 +35,7 @@ def create_app(config: Config | None = None) -> FastAPI:
         level=config.chat.log_level,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     )
-    container = make_async_container(CustomProvider(), FastapiProvider(), context={Config: config})
+    container = create_container(config)
     app = FastAPI(lifespan=lifespan)
     register_exception_handlers(app)
     app.include_router(auth_router)
